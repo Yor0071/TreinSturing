@@ -32,6 +32,29 @@ namespace TreinSturing.Infrastructure
             return Task.CompletedTask;
         }
 
+        public Task SetDirectionAsync(
+    int locoAddress,
+    byte direction,
+    CancellationToken cancellationToken)
+        {
+            _log.Info($"SIM TX -> loc={locoAddress}, " +
+                      $"richting={direction}");
+
+            return Task.CompletedTask;
+        }
+
+        public Task SetFunctionAsync(
+            int locoAddress,
+            byte function,
+            bool enabled,
+            CancellationToken cancellationToken)
+        {
+            _log.Info($"SIM TX -> loc={locoAddress}, " +
+                      $"F{function}={enabled}");
+
+            return Task.CompletedTask;
+        }
+
         public Task DisconnectAsync(CancellationToken cancellationToken)
         {
             if (_connected)

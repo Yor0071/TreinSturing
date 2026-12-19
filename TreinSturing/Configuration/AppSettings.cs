@@ -33,7 +33,7 @@ namespace TreinSturing.Configuration
                 DbScanStart = GetInt("Plc.DbScanStart", 1),
                 DbScanEnd = GetInt("Plc.DbScanEnd", 81),
                 ControllerType = Get("Controller.Type", "Simulation"),
-                Cs2Host = Get("Controller.Cs2.Host", "192.168.0.50"),
+                Cs2Host = Get("Controller.Cs2.Host", "169.254.67.51"),
                 Cs2Port = GetInt("Controller.Cs2.Port", 15731),
                 Cs2ConnectTimeoutMs = GetInt("Controller.Cs2.ConnectTimeoutMs", 3000),
                 SimulationEnabled = GetBool("Controller.SimulationEnabled", true)

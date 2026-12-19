@@ -15,6 +15,8 @@ namespace TreinSturing.Application
         private readonly AppSettings _settings;
         private readonly ILogSink _log;
         private readonly Dictionary<int, byte> _lastSpeedByDb = new Dictionary<int, byte>();
+        private readonly Dictionary<int, byte> _lastDirectionByDb = new Dictionary<int, byte>();
+        private readonly Dictionary<int, uint> _lastFunctionsByDb = new Dictionary<int, uint>();
 
         public TrainSyncService(IPlcReader plcReader, ITrainController trainController, AppSettings settings, ILogSink log)
         {
@@ -45,6 +47,8 @@ namespace TreinSturing.Application
 
             _log.Info("Gevonden DB's: " + string.Join(", ", locomotiveDbs));
             _lastSpeedByDb.Clear();
+            _lastDirectionByDb.Clear();
+            _lastFunctionsByDb.Clear();
 
             await _trainController.ConnectAsync(cancellationToken).ConfigureAwait(false);
 
@@ -60,31 +64,112 @@ namespace TreinSturing.Application
             }
         }
 
-        public async Task PollDbAsync(int dbNumber, CancellationToken cancellationToken)
+        public async Task PollDbAsync(
+    int dbNumber,
+    CancellationToken cancellationToken)
         {
-            var data = _plcReader.ReadDbBytes(dbNumber, _settings.PlcStart, _settings.PlcLength);
-            if (data == null || data.Length <= 1)
-            {
+            var data = _plcReader.ReadDbBytes(
+                dbNumber,
+                _settings.PlcStart,
+                _settings.PlcLength);
+
+            if (data == null || data.Length < 7)
                 return;
+
+            // PLC uitlezen
+            byte currentSpeed = data[1];
+            byte currentDirection = data[2];
+
+            // Alle 32 functies samenvoegen
+            uint currentFunctions =
+                (uint)data[3] |
+                ((uint)data[4] << 8) |
+                ((uint)data[5] << 16) |
+                ((uint)data[6] << 24);
+
+            // ========================================
+            // SNELHEID
+            // ========================================
+
+            byte lastSpeed;
+
+            if (!_lastSpeedByDb.TryGetValue(
+                    dbNumber, out lastSpeed)
+                || lastSpeed != currentSpeed)
+            {
+                _log.Info($"DB{dbNumber}: snelheid = {currentSpeed}");
+
+                await _trainController.SetSpeedAsync(
+                    dbNumber,
+                    currentSpeed,
+                    cancellationToken).ConfigureAwait(false);
+
+                _lastSpeedByDb[dbNumber] = currentSpeed;
             }
 
-            var currentSpeed = data[1];
-            if (_lastSpeedByDb.TryGetValue(dbNumber, out var lastSpeed) && lastSpeed == currentSpeed)
+            // ========================================
+            // RIJRICHTING
+            // ========================================
+
+            byte lastDirection;
+
+            if (!_lastDirectionByDb.TryGetValue(
+                    dbNumber, out lastDirection)
+                || lastDirection != currentDirection)
             {
-                return;
+                // Alleen richting wijzigen bij snelheidsopdracht 0
+                if ((currentSpeed & 0x1F) == 0)
+                {
+                    if (currentDirection == 1 ||
+                        currentDirection == 2)
+                    {
+                        _log.Info($"DB{dbNumber}: richting = " +
+                                  $"{currentDirection}");
+
+                        await _trainController.SetDirectionAsync(
+                            dbNumber,
+                            currentDirection,
+                            cancellationToken).ConfigureAwait(false);
+                    }
+
+                    _lastDirectionByDb[dbNumber] = currentDirection;
+                }
             }
 
-            if (_lastSpeedByDb.ContainsKey(dbNumber))
+            // ========================================
+            // FUNCTIES F0 T/M F31
+            // ========================================
+
+            uint lastFunctions;
+
+            if (_lastFunctionsByDb.TryGetValue(
+                    dbNumber, out lastFunctions))
             {
-                _log.Info($"DB{dbNumber}: snelheid gewijzigd van {lastSpeed} naar {currentSpeed}.");
-            }
-            else
-            {
-                _log.Info($"DB{dbNumber}: eerste meting, snelheid = {currentSpeed}.");
+                // XOR bepaalt welke bits veranderd zijn
+                uint changedFunctions =
+                    lastFunctions ^ currentFunctions;
+
+                for (byte f = 0; f < 32; f++)
+                {
+                    uint mask = 1u << f;
+
+                    if ((changedFunctions & mask) == 0)
+                        continue;
+
+                    bool enabled =
+                        (currentFunctions & mask) != 0;
+
+                    _log.Info($"DB{dbNumber}: F{f} = {enabled}");
+
+                    await _trainController.SetFunctionAsync(
+                        dbNumber,
+                        f,
+                        enabled,
+                        cancellationToken).ConfigureAwait(false);
+                }
             }
 
-            _lastSpeedByDb[dbNumber] = currentSpeed;
-            await _trainController.SetSpeedAsync(dbNumber, currentSpeed, cancellationToken).ConfigureAwait(false);
+            _lastFunctionsByDb[dbNumber] = currentFunctions;
         }
 
         public async Task StopAsync(CancellationToken cancellationToken)

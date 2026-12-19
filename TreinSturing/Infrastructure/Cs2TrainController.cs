@@ -26,6 +26,20 @@ namespace TreinSturing.Infrastructure
             _log = log;
         }
 
+        private uint GetLocId(int locoAddress)
+        {
+            switch (locoAddress)
+            {
+                case 24:
+                    return 0x4005;
+                case 75:
+                    return 0x4006;
+                default:
+                    _log.Info($"Onbekende locomotief: {locoAddress}");
+                    return 0;
+            }   
+        }
+
         public Task ConnectAsync(CancellationToken cancellationToken)
         {
             if (_udp != null)
@@ -53,7 +67,12 @@ namespace TreinSturing.Infrastructure
                 await ConnectAsync(cancellationToken).ConfigureAwait(false);
 
             // Eerste werkende versie: ga uit van MM2-locadressen.
-            uint locId = (uint)locoAddress;
+            //uint locId = (uint)locoAddress;
+
+            uint locId = GetLocId(locoAddress);
+
+            if (locId == 0)
+                return;
 
             // Oude PLC-waarde zat effectief in 0..31.
             int oldScale = rawSpeed & 0x1F;
@@ -66,6 +85,60 @@ namespace TreinSturing.Infrastructure
             await _udp.SendAsync(packet, packet.Length, _remote).ConfigureAwait(false);
 
             _log.Info($"CS2 TX -> loc={locoAddress}, locId=0x{locId:X8}, raw={rawSpeed}, speed={cs2Speed}, hex={BitConverter.ToString(packet)}");
+        }
+
+        public async Task SetDirectionAsync(
+    int locoAddress,
+    byte direction,
+    CancellationToken cancellationToken)
+        {
+            if (direction == 0 || direction > 2)
+                return;
+
+            if (_udp == null)
+                await ConnectAsync(cancellationToken).ConfigureAwait(false);
+
+            uint locId = GetLocId(locoAddress);
+
+            if (locId == 0)
+                return;
+
+            byte[] packet = BuildDirectionPacket(locId, direction);
+
+            await _udp.SendAsync(packet, packet.Length, _remote)
+                .ConfigureAwait(false);
+
+            _log.Info($"CS2 TX -> loc={locoAddress}, " +
+                      $"richting={direction}, " +
+                      $"hex={BitConverter.ToString(packet)}");
+        }
+
+        public async Task SetFunctionAsync(
+    int locoAddress,
+    byte function,
+    bool enabled,
+    CancellationToken cancellationToken)
+        {
+            if (function > 31)
+                return;
+
+            if (_udp == null)
+                await ConnectAsync(cancellationToken).ConfigureAwait(false);
+
+            uint locId = GetLocId(locoAddress);
+
+            if (locId == 0)
+                return;
+
+            byte[] packet = BuildFunctionPacket(
+                locId, function, enabled);
+
+            await _udp.SendAsync(packet, packet.Length, _remote)
+                .ConfigureAwait(false);
+
+            _log.Info($"CS2 TX -> loc={locoAddress}, " +
+                      $"F{function}={enabled}, " +
+                      $"hex={BitConverter.ToString(packet)}");
         }
 
         private static byte[] BuildSpeedPacket(uint locId, ushort speed)
@@ -99,6 +172,65 @@ namespace TreinSturing.Infrastructure
             // data[6..7] padding
             packet[11] = 0x00;
             packet[12] = 0x00;
+
+            return packet;
+        }
+
+        private static byte[] BuildDirectionPacket(
+    uint locId, byte direction)
+        {
+            ushort hash = GenerateHash(MyNodeUid);
+            uint canId = ((uint)0x05 << 17) | hash;
+
+            byte[] packet = new byte[13];
+
+            // CAN-ID
+            packet[0] = (byte)(canId >> 24);
+            packet[1] = (byte)(canId >> 16);
+            packet[2] = (byte)(canId >> 8);
+            packet[3] = (byte)canId;
+
+            // DLC
+            packet[4] = 0x05;
+
+            // Loc-ID
+            packet[5] = (byte)(locId >> 24);
+            packet[6] = (byte)(locId >> 16);
+            packet[7] = (byte)(locId >> 8);
+            packet[8] = (byte)locId;
+
+            // Rijrichting
+            packet[9] = direction;
+
+            return packet;
+        }
+
+        private static byte[] BuildFunctionPacket(
+    uint locId, byte function, bool enabled)
+        {
+            ushort hash = GenerateHash(MyNodeUid);
+            uint canId = ((uint)0x06 << 17) | hash;
+
+            byte[] packet = new byte[13];
+
+            // CAN-ID
+            packet[0] = (byte)(canId >> 24);
+            packet[1] = (byte)(canId >> 16);
+            packet[2] = (byte)(canId >> 8);
+            packet[3] = (byte)canId;
+
+            // DLC
+            packet[4] = 0x06;
+
+            // Loc-ID
+            packet[5] = (byte)(locId >> 24);
+            packet[6] = (byte)(locId >> 16);
+            packet[7] = (byte)(locId >> 8);
+            packet[8] = (byte)locId;
+
+            // Functienummer en status
+            packet[9] = function;
+            packet[10] = enabled ? (byte)1 : (byte)0;
 
             return packet;
         }
