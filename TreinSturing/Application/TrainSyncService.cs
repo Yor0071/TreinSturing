@@ -18,6 +18,9 @@ namespace TreinSturing.Application
         private readonly Dictionary<int, byte> _lastDirectionByDb = new Dictionary<int, byte>();
         private readonly Dictionary<int, uint> _lastFunctionsByDb = new Dictionary<int, uint>();
 
+        private byte? _lastVolume;
+        private Task _volumeTask = Task.CompletedTask;
+
         public TrainSyncService(IPlcReader plcReader, ITrainController trainController, AppSettings settings, ILogSink log)
         {
             _plcReader = plcReader;
@@ -46,6 +49,7 @@ namespace TreinSturing.Application
             }
 
             _log.Info("Gevonden DB's: " + string.Join(", ", locomotiveDbs));
+            _lastVolume = null;
             _lastSpeedByDb.Clear();
             _lastDirectionByDb.Clear();
             _lastFunctionsByDb.Clear();
@@ -170,10 +174,47 @@ namespace TreinSturing.Application
             }
 
             _lastFunctionsByDb[dbNumber] = currentFunctions;
+
+            // Alleen DB24. DBB9 is data[7] bij de huidige Plc.Start van 2.
+            int offset = 9 - _settings.PlcStart;
+            if (dbNumber != 24 || offset < 0 || offset >= data.Length)
+                return;
+
+            byte volume = data[offset];
+            if (!_lastVolume.HasValue)
+            {
+                _lastVolume = volume;
+                _log.Info($"DB24.DBB9: beginvolume = {volume}. Wachten op wijziging.");
+                return;
+            }
+
+            // Eén opdracht tegelijk. Na een reeks wijzigingen telt de nieuwste PLC-waarde.
+            if (!_volumeTask.IsCompleted || volume == _lastVolume.Value)
+                return;
+
+            _lastVolume = volume;
+            _volumeTask = SendVolumeAsync(volume, cancellationToken);
+        }
+
+        private async Task SendVolumeAsync(byte volume, CancellationToken token)
+        {
+            try
+            {
+                await _trainController.SetVolumeAsync(24, volume, token).ConfigureAwait(false);
+            }
+            catch (OperationCanceledException) when (token.IsCancellationRequested)
+            {
+                _log.Info("Volumetaak gestopt.");
+            }
+            catch (Exception ex)
+            {
+                _log.Error($"Loc 24: volumefout bij waarde {volume}. {ex.Message}");
+            }
         }
 
         public async Task StopAsync(CancellationToken cancellationToken)
         {
+            await _volumeTask.ConfigureAwait(false);
             _plcReader.Disconnect();
             await _trainController.DisconnectAsync(cancellationToken).ConfigureAwait(false);
             _log.Info("Synchronisatie gestopt. PLC disconnected.");

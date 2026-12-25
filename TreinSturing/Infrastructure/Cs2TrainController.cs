@@ -52,6 +52,65 @@ namespace TreinSturing.Infrastructure
             return Task.CompletedTask;
         }
 
+        // Alleen geldig voor de uitgelezen BR 24 (mfx 0x4005).
+        // Blok 300 = 01 08, parameter 301 = 10 LL. LL staat op index 1.
+        public async Task SetVolumeAsync(int locoAddress, byte volume, CancellationToken cancellationToken)
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+            if (locoAddress != 24 || GetLocId(locoAddress) != 0x4005)
+                return;
+
+            if (_udp == null)
+                await ConnectAsync(cancellationToken).ConfigureAwait(false);
+
+            const int address = (1 << 10) | 301;
+            ushort hash = GenerateHash(MyNodeUid);
+            byte[] packet =
+            {
+                0x00, 0x10, (byte)(hash >> 8), (byte)(hash & 255), 0x08,
+                0x00, 0x00, 0x40, 0x05, (byte)(address >> 8), (byte)(address & 255),
+                volume, 0x80
+            };
+
+            // Open de antwoordpoort vóór verzending, alleen voor deze opdracht.
+            using (var receiver = new UdpClient(15730))
+            {
+                var target = _remote;
+                cancellationToken.ThrowIfCancellationRequested();
+                await _udp.SendAsync(packet, packet.Length, target).ConfigureAwait(false);
+                _log.Info($"CS2 TX -> loc=24, volume={volume}, CV301[1], hex={BitConverter.ToString(packet)}");
+
+                var timer = System.Diagnostics.Stopwatch.StartNew();
+                while (timer.ElapsedMilliseconds < 5000)
+                {
+                    cancellationToken.ThrowIfCancellationRequested();
+                    if (receiver.Available == 0)
+                    {
+                        await Task.Delay(25, cancellationToken).ConfigureAwait(false);
+                        continue;
+                    }
+                    var result = await receiver.ReceiveAsync().ConfigureAwait(false);
+                    byte[] p = result.Buffer;
+                    if (!result.RemoteEndPoint.Address.Equals(target.Address) ||
+                        p.Length != 13 || (p[0] & 1) != 0 || p[1] != 0x11 || p[4] != 8)
+                        continue;
+
+                    // Antwoord moet loc, CV, index en gevraagde waarde bevatten.
+                    bool matches = true;
+                    for (int i = 5; i <= 11; i++)
+                        if (p[i] != packet[i]) matches = false;
+                    if (!matches) continue;
+
+                    bool written = (p[12] & 0x80) != 0;
+                    bool verified = (p[12] & 0x40) != 0;
+                    _log.Info($"CS2 RX loc=24, volume={volume}, schrijven bevestigd={written}, " +
+                              $"verificatie={verified}, resultaat=0x{p[12]:X2}");
+                    return;
+                }
+                _log.Info($"Loc 24: volume {volume} verzonden, geen bevestiging binnen 5 s.");
+            }
+        }
+
         public Task DisconnectAsync(CancellationToken cancellationToken)
         {
             try { _udp?.Dispose(); } catch { }
