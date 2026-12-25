@@ -3,20 +3,24 @@
   "WorkspaceRootPath": "C:\\Users\\yoric\\OneDrive\\Documenten\\GitHub\\TreinSturing\\",
   "Documents": [
     {
-      "AbsoluteMoniker": "D:0:0:{A57E87B5-E861-4900-892A-7272C4E585C2}|TreinSturing\\TreinSturing.csproj|c:\\users\\yoric\\onedrive\\documenten\\github\\treinsturing\\treinsturing\\ui\\runform.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
-      "RelativeMoniker": "D:0:0:{A57E87B5-E861-4900-892A-7272C4E585C2}|TreinSturing\\TreinSturing.csproj|solutionrelative:treinsturing\\ui\\runform.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
-    },
-    {
-      "AbsoluteMoniker": "D:0:0:{A57E87B5-E861-4900-892A-7272C4E585C2}|TreinSturing\\TreinSturing.csproj|C:\\Users\\yoric\\OneDrive\\Documenten\\GitHub\\TreinSturing\\treinsturing\\ui\\runform.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}|Form",
-      "RelativeMoniker": "D:0:0:{A57E87B5-E861-4900-892A-7272C4E585C2}|TreinSturing\\TreinSturing.csproj|solutionrelative:treinsturing\\ui\\runform.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}|Form"
-    },
-    {
       "AbsoluteMoniker": "D:0:0:{A57E87B5-E861-4900-892A-7272C4E585C2}|TreinSturing\\TreinSturing.csproj|C:\\Users\\yoric\\OneDrive\\Documenten\\GitHub\\TreinSturing\\treinsturing\\application\\trainsyncservice.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
       "RelativeMoniker": "D:0:0:{A57E87B5-E861-4900-892A-7272C4E585C2}|TreinSturing\\TreinSturing.csproj|solutionrelative:treinsturing\\application\\trainsyncservice.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
     },
     {
       "AbsoluteMoniker": "D:0:0:{A57E87B5-E861-4900-892A-7272C4E585C2}|TreinSturing\\TreinSturing.csproj|C:\\Users\\yoric\\OneDrive\\Documenten\\GitHub\\TreinSturing\\treinsturing\\infrastructure\\cs2traincontroller.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
       "RelativeMoniker": "D:0:0:{A57E87B5-E861-4900-892A-7272C4E585C2}|TreinSturing\\TreinSturing.csproj|solutionrelative:treinsturing\\infrastructure\\cs2traincontroller.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{A57E87B5-E861-4900-892A-7272C4E585C2}|TreinSturing\\TreinSturing.csproj|c:\\users\\yoric\\onedrive\\documenten\\github\\treinsturing\\treinsturing\\application\\plcdiscoveryservice.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{A57E87B5-E861-4900-892A-7272C4E585C2}|TreinSturing\\TreinSturing.csproj|solutionrelative:treinsturing\\application\\plcdiscoveryservice.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{A57E87B5-E861-4900-892A-7272C4E585C2}|TreinSturing\\TreinSturing.csproj|c:\\users\\yoric\\onedrive\\documenten\\github\\treinsturing\\treinsturing\\ui\\runform.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{A57E87B5-E861-4900-892A-7272C4E585C2}|TreinSturing\\TreinSturing.csproj|solutionrelative:treinsturing\\ui\\runform.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{A57E87B5-E861-4900-892A-7272C4E585C2}|TreinSturing\\TreinSturing.csproj|C:\\Users\\yoric\\OneDrive\\Documenten\\GitHub\\TreinSturing\\treinsturing\\ui\\runform.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}|Form",
+      "RelativeMoniker": "D:0:0:{A57E87B5-E861-4900-892A-7272C4E585C2}|TreinSturing\\TreinSturing.csproj|solutionrelative:treinsturing\\ui\\runform.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}|Form"
     },
     {
       "AbsoluteMoniker": "D:0:0:{A57E87B5-E861-4900-892A-7272C4E585C2}|TreinSturing\\TreinSturing.csproj|C:\\Users\\yoric\\OneDrive\\Documenten\\GitHub\\TreinSturing\\treinsturing\\infrastructure\\snap7plcreader.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
@@ -34,24 +38,63 @@
       "DocumentGroups": [
         {
           "DockedWidth": 200,
-          "SelectedChildIndex": 0,
+          "SelectedChildIndex": 2,
           "Children": [
             {
               "$type": "Document",
+              "DocumentIndex": 2,
+              "Title": "PlcDiscoveryService.cs",
+              "DocumentMoniker": "C:\\Users\\yoric\\OneDrive\\Documenten\\GitHub\\TreinSturing\\TreinSturing\\Application\\PlcDiscoveryService.cs",
+              "RelativeDocumentMoniker": "TreinSturing\\Application\\PlcDiscoveryService.cs",
+              "ToolTip": "C:\\Users\\yoric\\OneDrive\\Documenten\\GitHub\\TreinSturing\\TreinSturing\\Application\\PlcDiscoveryService.cs",
+              "RelativeToolTip": "TreinSturing\\Application\\PlcDiscoveryService.cs",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAABAAAAAvAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-12-25T20:22:37.012Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 1,
+              "Title": "Cs2TrainController.cs",
+              "DocumentMoniker": "C:\\Users\\yoric\\OneDrive\\Documenten\\GitHub\\TreinSturing\\TreinSturing\\Infrastructure\\Cs2TrainController.cs",
+              "RelativeDocumentMoniker": "TreinSturing\\Infrastructure\\Cs2TrainController.cs",
+              "ToolTip": "C:\\Users\\yoric\\OneDrive\\Documenten\\GitHub\\TreinSturing\\TreinSturing\\Infrastructure\\Cs2TrainController.cs",
+              "RelativeToolTip": "TreinSturing\\Infrastructure\\Cs2TrainController.cs",
+              "ViewState": "AgIAAGAAAAAAZmZmZmYqwGgAAAAsAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-12-25T13:07:02.797Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
               "DocumentIndex": 0,
+              "Title": "TrainSyncService.cs",
+              "DocumentMoniker": "C:\\Users\\yoric\\OneDrive\\Documenten\\GitHub\\TreinSturing\\TreinSturing\\Application\\TrainSyncService.cs",
+              "RelativeDocumentMoniker": "TreinSturing\\Application\\TrainSyncService.cs",
+              "ToolTip": "C:\\Users\\yoric\\OneDrive\\Documenten\\GitHub\\TreinSturing\\TreinSturing\\Application\\TrainSyncService.cs",
+              "RelativeToolTip": "TreinSturing\\Application\\TrainSyncService.cs",
+              "ViewState": "AgIAAKYAAAAAAAAAAAAnwLUAAAAXAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-12-25T13:07:59.666Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 3,
               "Title": "RunForm.cs",
               "DocumentMoniker": "C:\\Users\\yoric\\OneDrive\\Documenten\\GitHub\\TreinSturing\\TreinSturing\\UI\\RunForm.cs",
               "RelativeDocumentMoniker": "TreinSturing\\UI\\RunForm.cs",
               "ToolTip": "C:\\Users\\yoric\\OneDrive\\Documenten\\GitHub\\TreinSturing\\TreinSturing\\UI\\RunForm.cs",
               "RelativeToolTip": "TreinSturing\\UI\\RunForm.cs",
-              "ViewState": "AgIAACsBAAAAAAAAAAAowEcBAAAAAAAAAAAAAA==",
+              "ViewState": "AgIAACEAAAAAYC8zMzPjv0MBAAAZAAAAAAAAAA==",
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
               "WhenOpened": "2026-12-25T13:25:10.816Z",
               "EditorCaption": ""
             },
             {
               "$type": "Document",
-              "DocumentIndex": 1,
+              "DocumentIndex": 4,
               "Title": "RunForm.cs [Design]",
               "DocumentMoniker": "C:\\Users\\yoric\\OneDrive\\Documenten\\GitHub\\TreinSturing\\TreinSturing\\UI\\RunForm.cs",
               "RelativeDocumentMoniker": "TreinSturing\\UI\\RunForm.cs",
@@ -62,19 +105,7 @@
             },
             {
               "$type": "Document",
-              "DocumentIndex": 2,
-              "Title": "TrainSyncService.cs",
-              "DocumentMoniker": "C:\\Users\\yoric\\OneDrive\\Documenten\\GitHub\\TreinSturing\\TreinSturing\\Application\\TrainSyncService.cs",
-              "RelativeDocumentMoniker": "TreinSturing\\Application\\TrainSyncService.cs",
-              "ToolTip": "C:\\Users\\yoric\\OneDrive\\Documenten\\GitHub\\TreinSturing\\TreinSturing\\Application\\TrainSyncService.cs",
-              "RelativeToolTip": "TreinSturing\\Application\\TrainSyncService.cs",
-              "ViewState": "AgIAAAMAAAAAODMzMzMLwGUAAAAnAAAAAAAAAA==",
-              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
-              "WhenOpened": "2026-12-25T13:07:59.666Z"
-            },
-            {
-              "$type": "Document",
-              "DocumentIndex": 4,
+              "DocumentIndex": 5,
               "Title": "Snap7PlcReader.cs",
               "DocumentMoniker": "C:\\Users\\yoric\\OneDrive\\Documenten\\GitHub\\TreinSturing\\TreinSturing\\Infrastructure\\Snap7PlcReader.cs",
               "RelativeDocumentMoniker": "TreinSturing\\Infrastructure\\Snap7PlcReader.cs",
@@ -86,19 +117,7 @@
             },
             {
               "$type": "Document",
-              "DocumentIndex": 3,
-              "Title": "Cs2TrainController.cs",
-              "DocumentMoniker": "C:\\Users\\yoric\\OneDrive\\Documenten\\GitHub\\TreinSturing\\TreinSturing\\Infrastructure\\Cs2TrainController.cs",
-              "RelativeDocumentMoniker": "TreinSturing\\Infrastructure\\Cs2TrainController.cs",
-              "ToolTip": "C:\\Users\\yoric\\OneDrive\\Documenten\\GitHub\\TreinSturing\\TreinSturing\\Infrastructure\\Cs2TrainController.cs",
-              "RelativeToolTip": "TreinSturing\\Infrastructure\\Cs2TrainController.cs",
-              "ViewState": "AgIAADUAAACAmJmZmZkTwEkAAAAbAAAAAAAAAA==",
-              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
-              "WhenOpened": "2026-12-25T13:07:02.797Z"
-            },
-            {
-              "$type": "Document",
-              "DocumentIndex": 5,
+              "DocumentIndex": 6,
               "Title": "AppSettings.cs",
               "DocumentMoniker": "C:\\Users\\yoric\\OneDrive\\Documenten\\GitHub\\TreinSturing\\TreinSturing\\Configuration\\AppSettings.cs",
               "RelativeDocumentMoniker": "TreinSturing\\Configuration\\AppSettings.cs",

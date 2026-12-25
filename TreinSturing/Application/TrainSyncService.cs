@@ -72,6 +72,7 @@ namespace TreinSturing.Application
     int dbNumber,
     CancellationToken cancellationToken)
         {
+            if (!PlcDiscoveryService.IsLocomotiveDb(dbNumber)) return;
             var data = _plcReader.ReadDbBytes(
                 dbNumber,
                 _settings.PlcStart,
@@ -175,16 +176,16 @@ namespace TreinSturing.Application
 
             _lastFunctionsByDb[dbNumber] = currentFunctions;
 
-            // Alleen DB24. DBB9 is data[7] bij de huidige Plc.Start van 2.
+            // Alleen DB5 (BR 24). DBB9 is data[7] bij de huidige Plc.Start van 2.
             int offset = 9 - _settings.PlcStart;
-            if (dbNumber != 24 || offset < 0 || offset >= data.Length)
+            if (dbNumber != 5 || offset < 0 || offset >= data.Length)
                 return;
 
             byte volume = data[offset];
             if (!_lastVolume.HasValue)
             {
                 _lastVolume = volume;
-                _log.Info($"DB24.DBB9: beginvolume = {volume}. Wachten op wijziging.");
+                _log.Info($"DB{dbNumber}.DBB9: beginvolume = {volume}. Wachten op wijziging.");
                 return;
             }
 
@@ -193,14 +194,14 @@ namespace TreinSturing.Application
                 return;
 
             _lastVolume = volume;
-            _volumeTask = SendVolumeAsync(volume, cancellationToken);
+            _volumeTask = SendVolumeAsync(dbNumber, volume, cancellationToken);
         }
 
-        private async Task SendVolumeAsync(byte volume, CancellationToken token)
+        private async Task SendVolumeAsync(int dbNumber, byte volume, CancellationToken token)
         {
             try
             {
-                await _trainController.SetVolumeAsync(24, volume, token).ConfigureAwait(false);
+                await _trainController.SetVolumeAsync(dbNumber, volume, token).ConfigureAwait(false);
             }
             catch (OperationCanceledException) when (token.IsCancellationRequested)
             {
@@ -208,7 +209,7 @@ namespace TreinSturing.Application
             }
             catch (Exception ex)
             {
-                _log.Error($"Loc 24: volumefout bij waarde {volume}. {ex.Message}");
+                _log.Error($"DB{dbNumber}: volumefout bij waarde {volume}. {ex.Message}");
             }
         }
 

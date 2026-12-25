@@ -58,8 +58,8 @@ namespace TreinSturing.Infrastructure
         public Task SetVolumeAsync(int locoAddress, byte volume, CancellationToken cancellationToken)
         {
             cancellationToken.ThrowIfCancellationRequested();
-            if (locoAddress == 24)
-                _log.Info($"SIM TX -> loc=24, volume={volume}, CV301[1]");
+            if (locoAddress == 5)
+                _log.Info($"SIM TX -> loc={locoAddress}, volume={volume}, CV301[1]");
             return Task.CompletedTask;
         }
 

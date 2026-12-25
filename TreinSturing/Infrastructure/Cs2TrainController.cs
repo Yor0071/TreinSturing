@@ -26,18 +26,11 @@ namespace TreinSturing.Infrastructure
             _log = log;
         }
 
-        private uint GetLocId(int locoAddress)
+        // Het DB-nummer is al het mfx-adres. Voeg alleen de mfx-protocolbits toe.
+        private static uint GetLocId(int locoAddress)
         {
-            switch (locoAddress)
-            {
-                case 24:
-                    return 0x4005;
-                case 75:
-                    return 0x4006;
-                default:
-                    _log.Info($"Onbekende locomotief: {locoAddress}");
-                    return 0;
-            }   
+            if (locoAddress < 1 || locoAddress > 0x3FFF) return 0;
+            return 0x4000u | (uint)locoAddress;
         }
 
         public Task ConnectAsync(CancellationToken cancellationToken)
@@ -57,7 +50,8 @@ namespace TreinSturing.Infrastructure
         public async Task SetVolumeAsync(int locoAddress, byte volume, CancellationToken cancellationToken)
         {
             cancellationToken.ThrowIfCancellationRequested();
-            if (locoAddress != 24 || GetLocId(locoAddress) != 0x4005)
+            uint locId = GetLocId(locoAddress);
+            if (locId != 0x4005)
                 return;
 
             if (_udp == null)
@@ -68,7 +62,8 @@ namespace TreinSturing.Infrastructure
             byte[] packet =
             {
                 0x00, 0x10, (byte)(hash >> 8), (byte)(hash & 255), 0x08,
-                0x00, 0x00, 0x40, 0x05, (byte)(address >> 8), (byte)(address & 255),
+                0x00, 0x00, (byte)(locId >> 8), (byte)(locId & 255),
+                (byte)(address >> 8), (byte)(address & 255),
                 volume, 0x80
             };
 
@@ -78,7 +73,7 @@ namespace TreinSturing.Infrastructure
                 var target = _remote;
                 cancellationToken.ThrowIfCancellationRequested();
                 await _udp.SendAsync(packet, packet.Length, target).ConfigureAwait(false);
-                _log.Info($"CS2 TX -> loc=24, volume={volume}, CV301[1], hex={BitConverter.ToString(packet)}");
+                _log.Info($"CS2 TX -> loc={locoAddress}, volume={volume}, CV301[1], hex={BitConverter.ToString(packet)}");
 
                 var timer = System.Diagnostics.Stopwatch.StartNew();
                 while (timer.ElapsedMilliseconds < 5000)
@@ -103,11 +98,11 @@ namespace TreinSturing.Infrastructure
 
                     bool written = (p[12] & 0x80) != 0;
                     bool verified = (p[12] & 0x40) != 0;
-                    _log.Info($"CS2 RX loc=24, volume={volume}, schrijven bevestigd={written}, " +
+                    _log.Info($"CS2 RX loc={locoAddress}, volume={volume}, schrijven bevestigd={written}, " +
                               $"verificatie={verified}, resultaat=0x{p[12]:X2}");
                     return;
                 }
-                _log.Info($"Loc 24: volume {volume} verzonden, geen bevestiging binnen 5 s.");
+                _log.Info($"Loc {locoAddress}: volume {volume} verzonden, geen bevestiging binnen 5 s.");
             }
         }
 
@@ -124,9 +119,6 @@ namespace TreinSturing.Infrastructure
         {
             if (_udp == null)
                 await ConnectAsync(cancellationToken).ConfigureAwait(false);
-
-            // Eerste werkende versie: ga uit van MM2-locadressen.
-            //uint locId = (uint)locoAddress;
 
             uint locId = GetLocId(locoAddress);
 
